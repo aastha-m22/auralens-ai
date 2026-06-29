@@ -1,0 +1,22 @@
+# Core retrieval foundation
+numpy>=1.26
+opencv-python-headless>=4.9
+faiss-cpu>=1.8
+pillow>=10.0
+
+# API
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+
+# Embedding model (real backend). On first run these download the CLIP weights.
+# To run fully offline without them, set AURALENS_EMBED_BACKEND=hash
+torch>=2.2
+open_clip_torch>=2.24
+
+# Dev
+pytest>=8.0
+httpx>=0.27
+
+# Optional experiment tracking (set AURALENS_WANDB=1)
+# wandb>=0.16

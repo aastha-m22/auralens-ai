@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Auralens — Live Outfit Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#0b0b0f;--fg:#f3f2f7;--sub:rgba(243,242,247,.56);--faint:rgba(243,242,247,.32);
+        --line:rgba(255,255,255,.10);--panel:rgba(255,255,255,.035);--panel2:rgba(255,255,255,.06);
+        --good:#7dd3a8;--mid:#e0c070;--bad:#e0867c;--accent:#c9a7ff;--accent2:#7b9cff;}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .serif{font-family:Fraunces,serif;font-weight:300}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;backdrop-filter:blur(18px);z-index:10}
+  .brand{display:flex;gap:10px;align-items:center;font-weight:600}
+  .lens{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 210deg,#7b9cff,#c9a7ff,#ffb7c5,#ffd9a0,#7b9cff);animation:spin 16s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .status{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  main{max-width:1080px;margin:0 auto;padding:26px 20px 80px}
+  .intro{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;margin-bottom:24px}
+  h1{font-size:clamp(26px,4.4vw,40px);letter-spacing:-.02em;line-height:1.08}
+  .lede{color:var(--sub);font-size:14px;max-width:440px;margin-top:8px}
+  .btn{background:var(--fg);color:var(--bg);border:none;border-radius:100px;padding:11px 20px;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;transition:transform .15s;white-space:nowrap}
+  .btn:hover{transform:translateY(-1px)} .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+  .builder{display:grid;grid-template-columns:1fr 300px;gap:20px}
+  @media(max-width:840px){.builder{grid-template-columns:1fr}}
+
+  .canvas{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .gauge-wrap{display:flex;align-items:center;gap:22px;margin-bottom:22px}
+  .gauge{position:relative;width:128px;height:128px;flex-shrink:0}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .num{font-family:Fraunces,serif;font-weight:300;font-size:38px;line-height:1}
+  .gauge .lab{font-size:9px;letter-spacing:.18em;color:var(--sub);margin-top:3px}
+  .verdict{flex:1}
+  .verdict .big{font-family:Fraunces,serif;font-size:24px;font-weight:400;line-height:1.2}
+  .verdict .sub{color:var(--sub);font-size:13px;margin-top:6px}
+  .pill{display:inline-flex;gap:6px;align-items:center;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:100px;padding:3px 10px;margin-top:10px}
+
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:560px){.slots{grid-template-columns:repeat(2,1fr)}}
+  .slot{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:6px;cursor:pointer;position:relative;overflow:hidden;
+        transition:border-color .18s,background .18s,transform .12s}
+  .slot.over{border-color:var(--accent);background:rgba(201,167,255,.08);transform:scale(1.02)}
+  .slot.filled{border-style:solid}
+  .slot img{width:100%;height:100%;object-fit:cover}
+  .slot .placeholder{color:var(--faint);font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:8px}
+  .slot .contrib{position:absolute;top:7px;right:7px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:100px;background:rgba(0,0,0,.55)}
+  .slot .slotname{position:absolute;bottom:0;left:0;right:0;font-size:10px;text-align:center;padding:4px;background:linear-gradient(transparent,rgba(0,0,0,.6));text-transform:capitalize}
+  .slot .rm{position:absolute;top:7px;left:7px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:none;cursor:pointer;font-size:13px;line-height:1;display:none}
+  .slot.filled:hover .rm{display:block}
+
+  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+  .tray{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;align-self:start;position:sticky;top:88px}
+  .tray h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);font-weight:600;margin-bottom:6px}
+  .tray .hint{color:var(--faint);font-size:12px;margin-bottom:14px}
+  .traytabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .traytabs button{flex:1;background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:10px;padding:7px 4px;font-size:12px;cursor:pointer;font-family:inherit;text-transform:capitalize;transition:all .15s}
+  .traytabs button.on{background:var(--panel2);color:var(--fg);border-color:var(--fg)}
+  .items{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-height:340px;overflow-y:auto}
+  .item{aspect-ratio:1;border-radius:12px;overflow:hidden;cursor:grab;border:1px solid var(--line);position:relative;transition:transform .12s,border-color .12s}
+  .item:hover{transform:scale(1.04);border-color:var(--accent)}
+  .item:active{cursor:grabbing}
+  .item img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .item .sc{position:absolute;bottom:0;left:0;right:0;font-size:9px;text-align:center;padding:2px;background:rgba(0,0,0,.6)}
+  .item .best{position:absolute;top:4px;right:4px;font-size:9px;background:var(--good);color:#06281a;border-radius:6px;padding:1px 5px;font-weight:600}
+  footer{max-width:1080px;margin:0 auto;padding:30px 20px 60px;color:var(--faint);font-size:12px;line-height:1.6}
+  .empty{text-align:center;padding:48px 20px;color:var(--sub)}
+  .empty .btn{margin-top:16px}
+
+  /* embedding map */
+  .mapwrap{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .maphead{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+  .maphead h2{font-family:Fraunces,serif;font-weight:400;font-size:22px}
+  .maphint{color:var(--sub);font-size:13px;max-width:520px;margin-top:5px}
+  .maptoggle{display:flex;gap:0;border:1px solid var(--line);border-radius:100px;overflow:hidden;flex-shrink:0}
+  .maptoggle button{background:transparent;color:var(--sub);border:none;padding:8px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:all .15s}
+  .maptoggle button.on{background:var(--fg);color:var(--bg);font-weight:600}
+  .mapcanvas{position:relative;width:100%;aspect-ratio:16/9;max-height:440px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(123,156,255,.05),transparent 70%);overflow:hidden}
+  #mapSvg{width:100%;height:100%;display:block}
+  #mapSvg circle{transition:cx .8s cubic-bezier(.2,.7,.2,1),cy .8s cubic-bezier(.2,.7,.2,1),r .2s,opacity .2s;cursor:pointer}
+  #mapSvg circle:hover{opacity:1!important}
+  #mapSvg circle.inoutfit{stroke:#fff;stroke-width:1.4}
+  .maptip{position:absolute;pointer-events:none;background:rgba(8,8,12,.92);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:11px;display:flex;gap:8px;align-items:center;z-index:5}
+  .maptip img{width:34px;height:34px;border-radius:7px;object-fit:cover}
+  .maplegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .maplegend span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);text-transform:capitalize}
+  .maplegend i{width:9px;height:9px;border-radius:50%}
+  .mapvar{color:var(--faint);font-size:11.5px;margin-top:10px;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="lens"></span> Auralens</div>
+  <div class="status" id="status">connecting…</div>
+</header>
+
+<main>
+  <div class="intro">
+    <div>
+      <h1 class="serif">Build an outfit. <em>Watch it score live.</em></h1>
+      <p class="lede">Drag pieces into the slots. The trained compatibility model re-scores the whole look in real time — and shows which item helps or hurts.</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" id="autoBtn">Auto-style</button>
+      <button class="btn" id="clearBtn">Clear</button>
+    </div>
+  </div>
+
+  <div id="needSeed" class="empty" style="display:none">
+    <p>No closet loaded yet.</p>
+    <button class="btn" id="seedBtn">Load demo closet</button>
+  </div>
+
+  <div class="builder" id="builder" style="display:none">
+    <div class="canvas">
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <svg width="128" height="128" viewBox="0 0 128 128">
+            <circle cx="64" cy="64" r="56" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>
+            <circle id="gaugeArc" cx="64" cy="64" r="56" fill="none" stroke="#7b9cff" stroke-width="9"
+                    stroke-linecap="round" stroke-dasharray="351.8" stroke-dashoffset="351.8"
+                    style="transition:stroke-dashoffset .5s cubic-bezier(.2,.7,.2,1),stroke .5s"/>
+          </svg>
+          <div class="val"><span class="num" id="gaugeNum">—</span><span class="lab">COMPAT</span></div>
+        </div>
+        <div class="verdict">
+          <div class="big serif" id="verdictText">Add pieces to begin</div>
+          <div class="sub" id="verdictSub">The score updates once the outfit has two or more items.</div>
+          <span class="pill" id="enginePill">engine: …</span>
+        </div>
+      </div>
+
+      <div class="slots" id="slots"></div>
+
+      <div class="actions">
+        <button class="btn ghost" id="bestSwapBtn">Best swap for current tab</button>
+      </div>
+    </div>
+
+    <div class="tray">
+      <h3>Your closet</h3>
+      <p class="hint">Drag onto a slot, or tap to place. Numbers show how each item would score with the current outfit.</p>
+      <div class="traytabs" id="traytabs"></div>
+      <div class="items" id="trayItems"></div>
+    </div>
+  <div class="mapwrap" id="mapwrap" style="display:none">
+    <div class="maphead">
+      <div>
+        <h2 class="serif">The embedding space</h2>
+        <p class="maphint">Every item lives as a vector. This is a 2D projection of your closet. Toggle to see how the trained model <em>reorganises</em> it — pieces that go together pull closer.</p>
+      </div>
+      <div class="maptoggle">
+        <button id="spaceCompat" class="on">Compatibility space</button>
+        <button id="spaceClip">Appearance space</button>
+      </div>
+    </div>
+    <div class="mapcanvas">
+      <svg id="mapSvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="maptip" id="mapTip" style="display:none"></div>
+    </div>
+    <div class="maplegend" id="mapLegend"></div>
+    <p class="mapvar" id="mapVar"></p>
+  </div>
+</main>
+
+<footer>
+  Compatibility is scored by the trained model (Polyvore-style objective). With the offline fallback backend, embeddings are non-semantic — scores demonstrate the mechanism rather than real taste; swap in CLIP + the trained checkpoint for the real thing. Style and clothing only, never appearance or identity.
+</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const SLOTS=["top","bottom","shoes","outerwear"];
+let closet={}, outfit={}, activeTab=SLOTS[0];
+const CIRC=2*Math.PI*56;
+
+async function health(){
+  try{
+    const h=await (await fetch("/api/health")).json();
+    $("#status").textContent=`${h.backend} · ${h.items} items · ${h.compat_engine}`;
+    $("#enginePill").textContent=`engine: ${h.compat_engine==="trained"?"trained model":"v0 heuristic"}`;
+    return h.items;
+  }catch{$("#status").textContent="offline";return 0;}
+}
+async function loadCloset(){
+  const d=await (await fetch("/api/closet/items")).json();
+  closet=d.slots||{};
+  const have=Object.values(closet).some(a=>a&&a.length);
+  $("#builder").style.display=have?"grid":"none";
+  $("#needSeed").style.display=have?"none":"block";
+  if(have){ if(!closet[activeTab]?.length) activeTab=SLOTS.find(s=>closet[s]?.length)||SLOTS[0];
+            renderSlots(); renderTabs(); renderTray(); scoreOutfit(); }
+}
+async function seed(){
+  $("#seedBtn").textContent="Loading…";
+  await fetch("/api/demo/seed",{method:"POST"}).catch(()=>{});
+  await health(); await loadCloset(); await renderMap();
+}
+function renderTabs(){
+  const tabs=$("#traytabs"); tabs.innerHTML="";
+  SLOTS.filter(s=>closet[s]?.length).forEach(s=>{
+    const b=document.createElement("button");
+    b.textContent=s; b.className=s===activeTab?"on":"";
+    b.onclick=()=>{activeTab=s;renderTabs();renderTray();rankActiveTab();};
+    tabs.appendChild(b);
+  });
+}
+function thumb(it){ return it.image_path?`<img src="${it.image_path}" alt="">`:`<div class="placeholder">${it.title||it.id}</div>`; }
+function renderSlots(){
+  const wrap=$("#slots"); wrap.innerHTML="";
+  SLOTS.forEach(slot=>{
+    const el=document.createElement("div");
+    el.className="slot"+(outfit[slot]?" filled":""); el.dataset.slot=slot;
+    el.innerHTML=outfit[slot]
+      ? `${thumb(outfit[slot])}<div class="slotname">${slot}</div><button class="rm" data-slot="${slot}">×</button><span class="contrib" data-slot="${slot}"></span>`
+      : `<div class="placeholder">${slot}</div>`;
+    el.ondragover=e=>{e.preventDefault();el.classList.add("over");};
+    el.ondragleave=()=>el.classList.remove("over");
+    el.ondrop=e=>{e.preventDefault();el.classList.remove("over");placeItem(e.dataTransfer.getData("text/plain"));};
+    el.onclick=()=>{activeTab=slot;renderTabs();renderTray();rankActiveTab();};
+    wrap.appendChild(el);
+  });
+  wrap.querySelectorAll(".rm").forEach(b=>b.onclick=e=>{e.stopPropagation();removeSlot(b.dataset.slot);});
+}
+function findItem(id){ for(const s of SLOTS){const m=(closet[s]||[]).find(x=>x.id===id); if(m)return m;} return null; }
+function placeItem(id){ const it=findItem(id); if(!it)return; outfit[it.category]=it; renderSlots(); scoreOutfit(); }
+function removeSlot(slot){ delete outfit[slot]; renderSlots(); scoreOutfit(); }
+function renderTray(){
+  const wrap=$("#trayItems"); wrap.innerHTML="";
+  (closet[activeTab]||[]).forEach(it=>{
+    const el=document.createElement("div");
+    el.className="item"; el.draggable=true;
+    el.innerHTML=`${thumb(it)}${it._score!=null?`<span class="sc">${Math.round(it._score*100)}</span>`:""}${it._best?`<span class="best">best</span>`:""}`;
+    el.ondragstart=e=>e.dataTransfer.setData("text/plain",it.id);
+    el.onclick=()=>placeItem(it.id);
+    wrap.appendChild(el);
+  });
+}
+let scoreTimer=null;
+function scoreOutfit(){
+  const ids=SLOTS.map(s=>outfit[s]).filter(Boolean).map(x=>x.id);
+  if(ids.length<2){ setGauge(null); rankActiveTab(); return; }
+  clearTimeout(scoreTimer);
+  scoreTimer=setTimeout(async()=>{
+    const r=await fetch("/api/outfit/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({item_ids:ids})});
+    const d=await r.json(); setGauge(d.score,d.contributions); rankActiveTab();
+  },80);
+}
+function setGauge(score,contributions){
+  const arc=$("#gaugeArc"),num=$("#gaugeNum");
+  if(score==null){ arc.style.strokeDashoffset=CIRC; num.textContent="—";
+    $("#verdictText").textContent="Add pieces to begin";
+    $("#verdictSub").textContent="The score updates once the outfit has two or more items.";
+    document.querySelectorAll(".contrib").forEach(c=>c.textContent=""); return; }
+  const pct=Math.max(0,Math.min(1,score));
+  arc.style.strokeDashoffset=CIRC*(1-pct);
+  arc.style.stroke= pct>=.66?"#7dd3a8":pct>=.45?"#e0c070":"#e0867c";
+  const target=Math.round(pct*100); let cur=parseInt(num.textContent)||0;
+  (function step(){cur+=Math.sign(target-cur)*Math.max(1,Math.abs(target-cur)>>2);num.textContent=cur;if(cur!==target)requestAnimationFrame(step);})();
+  $("#verdictText").textContent=pct>=.78?"Sharp — this works.":pct>=.6?"Solid combination.":pct>=.45?"Wearable, could lift.":"These are fighting each other.";
+  $("#verdictSub").textContent="Compatibility of the full set, scored live by the model.";
+  if(contributions) SLOTS.forEach(slot=>{
+    const badge=document.querySelector(`.contrib[data-slot="${slot}"]`); if(!badge)return;
+    const it=outfit[slot]; if(!it){badge.textContent="";return;}
+    const c=contributions[it.id]; if(c==null){badge.textContent="";return;}
+    badge.textContent=`${c>=0?"+":""}${Math.round(c*100)}`;
+    badge.style.color=c>=0.02?"#7dd3a8":c<=-0.02?"#e0867c":"var(--sub)";
+  });
+}
+async function rankActiveTab(){
+  const fixed=SLOTS.filter(s=>s!==activeTab&&outfit[s]).map(s=>outfit[s].id);
+  if(fixed.length<1){ (closet[activeTab]||[]).forEach(it=>{it._score=null;it._best=false;}); renderTray(); return; }
+  const r=await fetch("/api/outfit/candidates",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fixed_ids:fixed,slot:activeTab})});
+  const d=await r.json(); const map={}; d.candidates.forEach((c,i)=>map[c.id]={s:c.score,best:i===0});
+  (closet[activeTab]||[]).forEach(it=>{const m=map[it.id]; it._score=m?m.s:null; it._best=m?m.best:false;});
+  (closet[activeTab]||[]).sort((a,b)=>(b._score??-1)-(a._score??-1));
+  renderTray();
+}
+$("#clearBtn").onclick=()=>{outfit={};renderSlots();setGauge(null);rankActiveTab();};
+$("#autoBtn").onclick=async()=>{
+  const r=await fetch("/api/outfit/suggest",{method:"POST",body:new FormData()});
+  const d=await r.json(); if(!d.outfit)return;
+  outfit={}; d.outfit.forEach(it=>{outfit[it.category]=findItem(it.id)||it;});
+  renderSlots(); scoreOutfit();
+};
+$("#bestSwapBtn").onclick=async()=>{
+  const fixed=SLOTS.filter(s=>s!==activeTab&&outfit[s]).map(s=>outfit[s].id);
+  if(!fixed.length)return;
+  const r=await fetch("/api/outfit/candidates",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fixed_ids:fixed,slot:activeTab})});
+  const d=await r.json(); if(d.candidates?.length) placeItem(d.candidates[0].id);
+};
+const seedBtn=$("#seedBtn"); if(seedBtn) seedBtn.onclick=seed;
+
+/* ---------- embedding-space map ---------- */
+const CAT_COLORS={top:"#7b9cff",bottom:"#c9a7ff",shoes:"#ffb7c5",outerwear:"#7dd3a8"};
+let mapSpace="compat";
+function outfitIds(){ return new Set(SLOTS.map(s=>outfit[s]).filter(Boolean).map(x=>x.id)); }
+
+async function renderMap(){
+  const wrap=$("#mapwrap"); if(!Object.values(closet).some(a=>a&&a.length)){wrap.style.display="none";return;}
+  wrap.style.display="block";
+  const d=await (await fetch(`/api/embedding/map?space=${mapSpace}`)).json();
+  const svg=$("#mapSvg"); const inO=outfitIds();
+  const PAD=6, R=2.1;
+  svg.innerHTML="";
+  // faint links between items currently in the outfit (shows the set in-space)
+  const op=d.points.filter(p=>inO.has(p.id));
+  for(let i=0;i<op.length;i++)for(let j=i+1;j<op.length;j++){
+    const a=op[i],b=op[j];
+    const l=document.createElementNS("http://www.w3.org/2000/svg","line");
+    l.setAttribute("x1",PAD+a.x*(100-2*PAD));l.setAttribute("y1",PAD+(1-a.y)*(100-2*PAD));
+    l.setAttribute("x2",PAD+b.x*(100-2*PAD));l.setAttribute("y2",PAD+(1-b.y)*(100-2*PAD));
+    l.setAttribute("stroke","rgba(255,255,255,.25)");l.setAttribute("stroke-width",".4");
+    svg.appendChild(l);
+  }
+  d.points.forEach(p=>{
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    const cx=PAD+p.x*(100-2*PAD), cy=PAD+(1-p.y)*(100-2*PAD);
+    c.setAttribute("cx",cx);c.setAttribute("cy",cy);
+    const on=inO.has(p.id);
+    c.setAttribute("r",on?R*1.7:R);
+    c.setAttribute("fill",CAT_COLORS[p.category]||"#aaa");
+    c.setAttribute("opacity",on?1:.62);
+    if(on)c.setAttribute("class","inoutfit");
+    c.onmouseenter=e=>showTip(e,p);
+    c.onmouseleave=()=>$("#mapTip").style.display="none";
+    c.onclick=()=>placeItem(p.id);
+    c.__id=p.id;
+    svg.appendChild(c);
+  });
+  // legend
+  $("#mapLegend").innerHTML=Object.entries(CAT_COLORS).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join("");
+  const sp=d.space==="compat"?"learned compatibility space":"raw appearance (CLIP) space";
+  $("#mapVar").textContent=`PCA of ${sp} · variance explained: PC1 ${(d.explained_variance[0]*100).toFixed(0)}%, PC2 ${(d.explained_variance[1]*100).toFixed(0)}%`
+    +(mapSpace==="compat"&&!d.has_trained_model?" · (no trained model loaded — showing raw space)":"");
+}
+function showTip(e,p){
+  const tip=$("#mapTip"); const box=$(".mapcanvas").getBoundingClientRect();
+  tip.innerHTML=`${p.image_path?`<img src="${p.image_path}">`:""}<span>${p.title||p.id}<br><span style="color:var(--faint)">${p.category}</span></span>`;
+  tip.style.display="flex";
+  tip.style.left=Math.min(box.width-130,(e.clientX-box.left)+12)+"px";
+  tip.style.top=Math.max(4,(e.clientY-box.top)-10)+"px";
+}
+$("#spaceCompat").onclick=()=>{mapSpace="compat";$("#spaceCompat").classList.add("on");$("#spaceClip").classList.remove("on");renderMap();};
+$("#spaceClip").onclick=()=>{mapSpace="clip";$("#spaceClip").classList.add("on");$("#spaceCompat").classList.remove("on");renderMap();};
+
+// re-highlight the map whenever the outfit changes (cheap — no refetch)
+const _origSetGauge=setGauge;
+setGauge=function(score,contributions){ _origSetGauge(score,contributions); highlightMap(); };
+function highlightMap(){
+  const svg=$("#mapSvg"); if(!svg||!svg.children.length)return;
+  const inO=outfitIds();
+  // update existing circles in place
+  svg.querySelectorAll("circle").forEach(c=>{
+    const id=c.__id; if(!id)return;
+    const on=inO.has(id);
+    c.setAttribute("r", on?3.6:2.1);
+    c.setAttribute("opacity", on?1:.62);
+    c.classList.toggle("inoutfit", on);
+  });
+  // redraw the connecting lines for the current set
+  svg.querySelectorAll("line").forEach(l=>l.remove());
+  const pts=[...svg.querySelectorAll("circle")].filter(c=>inO.has(c.__id));
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const a=pts[i],b=pts[j];
+    const l=document.createElementNS("http://www.w3.org/2000/svg","line");
+    l.setAttribute("x1",a.getAttribute("cx"));l.setAttribute("y1",a.getAttribute("cy"));
+    l.setAttribute("x2",b.getAttribute("cx"));l.setAttribute("y2",b.getAttribute("cy"));
+    l.setAttribute("stroke","rgba(255,255,255,.25)");l.setAttribute("stroke-width",".4");
+    svg.insertBefore(l, svg.firstChild);
+  }
+}
+
+(async()=>{ await health(); await loadCloset(); await renderMap(); })();
+</script>
+</body>
+</html>

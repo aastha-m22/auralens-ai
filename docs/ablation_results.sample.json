@@ -1,0 +1,30 @@
+{
+  "dataset": "synthetic-hard (600 outfits)",
+  "epochs": 20,
+  "results": {
+    "raw_cosine": {
+      "compat_auc": 0.4955,
+      "fitb_acc": 0.2467,
+      "n_compat": 1200,
+      "n_fitb": 600,
+      "train_seconds": 0.7,
+      "params": 1
+    },
+    "mlp_projection": {
+      "compat_auc": 0.8121,
+      "fitb_acc": 0.85,
+      "n_compat": 1200,
+      "n_fitb": 600,
+      "train_seconds": 41.4,
+      "params": 164736
+    },
+    "type_aware": {
+      "compat_auc": 0.8063,
+      "fitb_acc": 0.8417,
+      "n_compat": 1200,
+      "n_fitb": 600,
+      "train_seconds": 48.1,
+      "params": 169344
+    }
+  }
+}

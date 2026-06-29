@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="Inter,system-ui,sans-serif">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7b9cff"/><stop offset="100%" stop-color="#c9a7ff"/>
+    </linearGradient>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#9aa0b5"/>
+    </marker>
+    <style>
+      .box{fill:#15151c;stroke:#2a2a36;stroke-width:1.5;rx:12}
+      .lbl{fill:#f3f2f7;font-size:14px;font-weight:600}
+      .sub{fill:#9aa0b5;font-size:11px}
+      .ttl{fill:#9aa0b5;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+      .ml{fill:#1a1726;stroke:#7b5cc4;stroke-width:1.5}
+      .edge{stroke:#9aa0b5;stroke-width:1.5;fill:none;marker-end:url(#arr)}
+    </style>
+  </defs>
+  <rect width="900" height="560" fill="#0b0b0f"/>
+  <text x="32" y="40" fill="#f3f2f7" font-size="22" font-weight="600">Auralens — system architecture</text>
+  <text x="32" y="62" class="sub">multimodal wardrobe stylist · CLIP embeddings + FAISS retrieval + trained outfit-compatibility model</text>
+
+  <!-- offline training lane -->
+  <text x="32" y="100" class="ttl">Offline · model training</text>
+  <rect class="box" x="32" y="112" width="150" height="64" rx="12"/>
+  <text x="48" y="140" class="lbl">Polyvore</text><text x="48" y="158" class="sub">images + outfits</text>
+  <rect class="box" x="212" y="112" width="150" height="64" rx="12"/>
+  <text x="228" y="140" class="lbl">CLIP / SigLIP</text><text x="228" y="158" class="sub">frozen encoder → vecs</text>
+  <rect class="ml box" x="392" y="112" width="170" height="64" rx="12"/>
+  <text x="408" y="134" class="lbl">Type-aware model</text><text x="408" y="152" class="sub">FiLM projection +</text><text x="408" y="167" class="sub">margin-ranking loss</text>
+  <rect class="box" x="592" y="112" width="150" height="64" rx="12"/>
+  <text x="608" y="134" class="lbl">Evaluation</text><text x="608" y="152" class="sub">compat AUC +</text><text x="608" y="167" class="sub">fill-in-the-blank</text>
+  <rect class="box" x="772" y="112" width="96" height="64" rx="12"/>
+  <text x="788" y="140" class="lbl">.pt</text><text x="788" y="158" class="sub">checkpoint</text>
+  <path class="edge" d="M182,144 L210,144"/><path class="edge" d="M362,144 L390,144"/>
+  <path class="edge" d="M562,144 L590,144"/><path class="edge" d="M742,144 L770,144"/>
+
+  <!-- serving lane -->
+  <text x="32" y="240" class="ttl">Online · serving</text>
+  <rect class="box" x="32" y="252" width="150" height="64" rx="12"/>
+  <text x="48" y="280" class="lbl">Closet images</text><text x="48" y="298" class="sub">user wardrobe</text>
+  <rect class="box" x="212" y="252" width="150" height="64" rx="12"/>
+  <text x="228" y="280" class="lbl">CLIP embed</text><text x="228" y="298" class="sub">cached per item</text>
+  <rect class="box" x="392" y="252" width="170" height="64" rx="12"/>
+  <text x="408" y="280" class="lbl">FAISS index</text><text x="408" y="298" class="sub">cosine kNN retrieval</text>
+  <rect class="ml box" x="392" y="346" width="170" height="64" rx="12"/>
+  <text x="408" y="368" class="lbl">Compatibility model</text><text x="408" y="386" class="sub">scores / ranks</text><text x="408" y="401" class="sub">outfit candidates</text>
+  <rect class="box" x="592" y="252" width="150" height="64" rx="12"/>
+  <text x="608" y="280" class="lbl">FastAPI</text><text x="608" y="298" class="sub">search · score · suggest</text>
+  <rect class="box" x="592" y="346" width="276" height="64" rx="12"/>
+  <text x="608" y="374" class="lbl">Interactive UI</text><text x="608" y="392" class="sub">drag-drop builder · live score · embedding map</text>
+  <path class="edge" d="M182,284 L210,284"/><path class="edge" d="M362,284 L390,284"/>
+  <path class="edge" d="M562,284 L590,284"/>
+  <path class="edge" d="M477,316 L477,344"/>
+  <path class="edge" d="M562,378 L590,378"/>
+  <path class="edge" d="M667,316 L667,344"/>
+  <!-- checkpoint feeds serving model -->
+  <path class="edge" d="M820,176 C820,260 600,300 564,360" stroke-dasharray="4 4"/>
+  <text x="700" y="210" class="sub">trained weights →</text>
+</svg>
