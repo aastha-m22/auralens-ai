@@ -205,11 +205,4 @@ TRAINING.md         how to run real Polyvore for the resume metric
 - **Next:** garment segmentation (embed clothing not background); LLM-grounded
   explanations; human-feedback re-ranking; gap-analysis purchase recommendations.
 
-## Honesty notes
 
-- The `hash` backend exists only so the system is testable offline. It is not ML.
-- `compatibility_score` is a transparent v0 heuristic and is labelled as a
-  Phase-3 placeholder everywhere it appears.
-- Style and aesthetic only — Auralens reasons about clothing, not appearance or
-  identity.
-```
