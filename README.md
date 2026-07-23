@@ -36,9 +36,9 @@ drag-and-drop styling canvas:
 This makes the ML visible: you're watching the compatibility model's judgements
 update in real time, not reading a static report.
 
-## The embedding-space map
+## The Embedding-Space Map
 
-Below the builder is an interactive 2D map of your whole closet — every item is
+Below , the builder is an interactive 2D map of your whole closet — every item is
 a point, coloured by garment type. A toggle flips between two projections:
 
 - **Appearance space** — the raw CLIP embeddings (items sit by how they look),
@@ -197,11 +197,11 @@ TRAINING.md         how to run real Polyvore for the resume metric
 
 ## Roadmap status
 
-- **Retrieval foundation** — CLIP + FAISS, styling, API, eval harness. ✅
+- **Retrieval foundation** — CLIP + FAISS, styling, API, eval harness. 
 - **Compatibility model** — type-aware model, margin-ranking training, Polyvore
-  AUC + FITB eval, wired into outfit suggestion + API. ✅ (run on real Polyvore
+  AUC + FITB eval, wired into outfit suggestion + API.  (run on real Polyvore
   for the headline number — `TRAINING.md`)
-- **Browser UI** — closet building, visual/text search, AI outfit suggestion. ✅
+- **Browser UI** — closet building, visual/text search, AI outfit suggestion. 
 - **Next:** garment segmentation (embed clothing not background); LLM-grounded
   explanations; human-feedback re-ranking; gap-analysis purchase recommendations.
 
